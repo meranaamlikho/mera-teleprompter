@@ -1,0 +1,72 @@
+{
+  "name": "mera-teleprompter",
+  "productName": "Mera Teleprompter",
+  "version": "1.1.0",
+  "description": "Professional teleprompter for Windows by Vigyapan Waale",
+  "main": "main.js",
+  "author": "Vigyapan Waale",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "dependencies": {
+    "mammoth": "^1.8.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "resedit": "^3.1.1"
+  },
+  "build": {
+    "appId": "com.vigyapanwaale.teleprompter",
+    "productName": "Mera Teleprompter",
+    "copyright": "© Vigyapan Waale",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "afterPack": "./build/afterPack.js",
+    "electronVersion": "45.4.1",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "Mera-Teleprompter-${version}-win-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mera Teleprompter",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "artifactName": "Mera-Teleprompter-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Mera-Teleprompter-Portable-${version}.exe"
+    }
+  }
+}

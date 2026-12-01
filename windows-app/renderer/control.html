@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+<title>Mera Teleprompter</title>
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <div class="title">Teleprompter</div>
+      <div class="file"><span id="fileName">Untitled script</span> <span id="dirty" class="dirty" title="Unsaved changes">●</span></div>
+    </div>
+  </div>
+  <div class="filebtns">
+    <button id="btnNew" title="New script (Ctrl+N)">New</button>
+    <button id="btnOpen" title="Open .txt / .md / .docx / .rtf / .srt (Ctrl+O)">Open</button>
+    <button id="btnSave" title="Save (Ctrl+S)">Save</button>
+    <button id="btnSaveAs" title="Save as (Ctrl+Shift+S)">Save As</button>
+  </div>
+  <div class="launch">
+    <select id="displaySel" title="Which screen the prompter opens on"></select>
+    <label class="chk"><input type="checkbox" id="launchFull"> Fullscreen</label>
+    <button id="btnLaunch" class="primary">Launch Prompter</button>
+  </div>
+</header>
+
+<main>
+  <section class="editor-col">
+    <div class="card editor-card">
+      <div class="toolbar">
+        <button data-insert="# " title="Section heading — jump between sections with N / P">＃ Section</button>
+        <button data-wrap="[,]" title="Stage direction / cue (shown in yellow, not read)">[ Cue ]</button>
+        <button data-wrap="**,**" title="Bold"><b>B</b></button>
+        <button data-wrap="*,*" title="Emphasis (accent colour)"><i>I</i></button>
+        <button data-wrap="==,==" title="Highlight">▮ Highlight</button>
+        <button data-insert="[STOP]" data-line="1" title="Auto-pause point">■ Stop point</button>
+        <button data-insert="---" data-line="1" title="Visual break">― Break</button>
+        <span class="spacer"></span>
+        <button id="btnFind" title="Find & replace (Ctrl+F)">Find</button>
+        <span class="stats" id="stats">0 words</span>
+      </div>
+      <div class="findbar" id="findbar">
+        <input id="findIn" placeholder="Find…"> <input id="replIn" placeholder="Replace with…">
+        <button id="findNext">Next</button><button id="replOne">Replace</button><button id="replAll">All</button>
+        <span id="findInfo" class="muted"></span>
+        <button id="findClose" class="ghost">✕</button>
+      </div>
+      <textarea id="editor" spellcheck="true" placeholder="Paste or type your script here…  (drag & drop a .txt / .docx file onto this window)"></textarea>
+    </div>
+
+    <div class="card transport">
+      <div class="trow">
+        <button id="tRestart" class="tbtn" title="Back to start (Home)">⏮</button>
+        <button id="tPrevSec" class="tbtn" title="Previous section (P)">⇤</button>
+        <button id="tBack" class="tbtn" title="Nudge back (←)">◀◀</button>
+        <button id="tPlay" class="tbtn play" title="Play / Pause (Space)">▶</button>
+        <button id="tFwd" class="tbtn" title="Nudge forward (→)">▶▶</button>
+        <button id="tNextSec" class="tbtn" title="Next section (N)">⇥</button>
+        <button id="tBlank" class="tbtn" title="Blank screen (B)">◼</button>
+        <div class="speedbox">
+          <button id="tSlower" class="mini" title="Slower (↓)">−</button>
+          <div><div class="lbl">SPEED</div><div id="speedVal" class="big">9.0</div></div>
+          <button id="tFaster" class="mini" title="Faster (↑)">+</button>
+        </div>
+        <div class="readout">
+          <div><span class="lbl">ELAPSED</span><span id="rElapsed">0:00</span></div>
+          <div><span class="lbl">REMAINING</span><span id="rRemain">0:00</span></div>
+          <div><span class="lbl">PACE</span><span id="rWpm">— wpm</span></div>
+        </div>
+      </div>
+      <div class="trow">
+        <span id="rState" class="state">PROMPTER CLOSED</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" title="Drag to seek">
+        <span id="rSection" class="section muted"></span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="settings">
+    <details open>
+      <summary>Speed &amp; timing</summary>
+      <div class="row"><label>Scroll speed</label><input type="range" data-k="speed" min="0.5" max="40" step="0.5"><output data-o="speed"></output></div>
+      <div class="row"><label>Countdown (sec)</label><input type="range" data-k="countdown" min="0" max="10" step="1"><output data-o="countdown"></output></div>
+      <div class="row"><label>Fit to duration</label><input id="fitIn" class="short" placeholder="mm:ss" value="2:00"><button id="fitBtn">Fit speed</button></div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="autoStopAtMarkers"> Auto-pause at <code>[STOP]</code> points</label></div>
+    </details>
+
+    <details open>
+      <summary>Text</summary>
+      <div class="row"><label>Font</label>
+        <select data-k="fontFamily">
+          <option value="'Segoe UI', Arial, sans-serif">Segoe UI</option>
+          <option value="Arial, Helvetica, sans-serif">Arial</option>
+          <option value="Verdana, Geneva, sans-serif">Verdana</option>
+          <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+          <option value="Calibri, 'Segoe UI', sans-serif">Calibri</option>
+          <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+          <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+          <option value="Consolas, 'Courier New', monospace">Consolas</option>
+          <option value="'Nirmala UI', Mangal, 'Segoe UI', sans-serif">Nirmala UI (Hindi / Devanagari)</option>
+          <option value="Mangal, 'Nirmala UI', sans-serif">Mangal (Hindi)</option>
+        </select>
+      </div>
+      <div class="row"><label>Size</label><input type="range" data-k="fontSize" min="20" max="220" step="2"><output data-o="fontSize" data-suffix="px"></output></div>
+      <div class="row"><label>Line spacing</label><input type="range" data-k="lineHeight" min="1" max="2.5" step="0.05"><output data-o="lineHeight"></output></div>
+      <div class="row"><label>Weight</label>
+        <select data-k="bold"><option value="400">Regular</option><option value="600">Semibold</option><option value="800">Bold</option><option value="900">Black</option></select>
+      </div>
+      <div class="row"><label>Side margins</label><input type="range" data-k="margin" min="0" max="35" step="1"><output data-o="margin" data-suffix="%"></output></div>
+      <div class="row"><label>Alignment</label>
+        <select data-k="align"><option value="left">Left</option><option value="center">Center</option><option value="justify">Justify</option></select>
+      </div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="uppercase"> ALL CAPS</label></div>
+    </details>
+
+    <details open>
+      <summary>Colours</summary>
+      <div class="presets">
+        <button data-preset="classic" title="White on black"><span style="background:#000;color:#fff">Aa</span></button>
+        <button data-preset="yellow" title="Yellow on black"><span style="background:#000;color:#ffd400">Aa</span></button>
+        <button data-preset="green" title="Green on black"><span style="background:#000;color:#3dff7a">Aa</span></button>
+        <button data-preset="paper" title="Black on white"><span style="background:#fff;color:#111">Aa</span></button>
+        <button data-preset="night" title="Soft grey on navy"><span style="background:#0b1630;color:#d7dde8">Aa</span></button>
+      </div>
+      <div class="row"><label>Text</label><input type="color" data-k="textColor"></div>
+      <div class="row"><label>Background</label><input type="color" data-k="bgColor"></div>
+      <div class="row"><label>Accent / guide</label><input type="color" data-k="accent"></div>
+      <div class="row"><label>Cues [ ]</label><input type="color" data-k="cueColor"></div>
+    </details>
+
+    <details open>
+      <summary>Display</summary>
+      <div class="row two">
+        <label class="chk"><input type="checkbox" data-k="mirrorH"> Mirror ↔</label>
+        <label class="chk"><input type="checkbox" data-k="mirrorV"> Flip ↕</label>
+      </div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="guide"> Reading line</label></div>
+      <div class="row"><label>Line position</label><input type="range" data-k="guidePos" min="5" max="80" step="1"><output data-o="guidePos" data-suffix="%"></output></div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="shade"> Dim text away from the line</label></div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="hud"> On-screen status (speed / time)</label></div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="hideCursor"> Hide mouse cursor on prompter</label></div>
+    </details>
+
+    <details open>
+      <summary>Prompter window</summary>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="alwaysOnTop"> Always on top</label></div>
+      <div class="row"><label>Opacity</label><input type="range" data-k="opacity" min="0.2" max="1" step="0.05"><output data-o="opacity" data-pct="1"></output></div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="frameless"> Borderless window</label></div>
+      <p class="hint">Tip: windowed + always-on-top + ~80% opacity lets you place the script right under your webcam while recording.</p>
+    </details>
+
+    <details>
+      <summary>Voice-activated scrolling</summary>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="voice"> Scroll only while I'm speaking</label></div>
+      <div class="row"><label>Mic level</label><div class="meter"><div id="micBar"></div><div id="micThr"></div></div></div>
+      <div class="row"><label>Sensitivity</label><input type="range" data-k="voiceThreshold" min="0.02" max="0.6" step="0.01"><output data-o="voiceThreshold"></output></div>
+      <div class="row"><label>Keep scrolling (ms)</label><input type="range" data-k="voiceHold" min="200" max="3000" step="100"><output data-o="voiceHold"></output></div>
+      <p class="hint">Press Play first. Scrolling pauses when you stop talking. Lower the sensitivity value if it doesn't pick you up; raise it if room noise triggers it.</p>
+    </details>
+
+    <details>
+      <summary>Touch, remote, clicker &amp; hotkeys</summary>
+      <div class="row"><label>PgUp / PgDn</label>
+        <select data-k="clickerMode">
+          <option value="nudge">Scroll back / forward</option>
+          <option value="section">Previous / next section</option>
+          <option value="speed">Slower / faster</option>
+          <option value="playpause">PgDn = Play/Pause, PgUp = back</option>
+        </select>
+      </div>
+      <div class="row"><label class="chk"><input type="checkbox" data-k="globalKeys"> Global hotkeys (work even when another app is focused)</label></div>
+      <table class="keys">
+        <tr><td>Space / F5 / Right-click</td><td>Play / pause</td></tr>
+        <tr><td>↑ / ↓</td><td>Faster / slower</td></tr>
+        <tr><td>← / →, mouse wheel</td><td>Scroll back / forward</td></tr>
+        <tr><td>N / P</td><td>Next / previous section</td></tr>
+        <tr><td>Home / End</td><td>Start / end</td></tr>
+        <tr><td>+ / −</td><td>Text size</td></tr>
+        <tr><td>M / V</td><td>Mirror / flip</td></tr>
+        <tr><td>G / H</td><td>Reading line / status</td></tr>
+        <tr><td>B or .</td><td>Blank screen</td></tr>
+        <tr><td>C</td><td>Start countdown</td></tr>
+        <tr><td>F11 / double-click, Esc</td><td>Fullscreen / exit</td></tr>
+        <tr><td>Touch: drag</td><td>Scroll (flick for momentum)</td></tr>
+        <tr><td>Touch: tap / double-tap</td><td>Play-pause / fullscreen</td></tr>
+        <tr><td>Touch: pinch / 2-finger tap</td><td>Text size / back to start</td></tr>
+        <tr><td colspan="2" class="muted">Global: Ctrl+Alt + Space, ↑ ↓ ← →, Home, PgUp/PgDn</td></tr>
+      </table>
+    </details>
+
+    <div class="foot">
+      <button id="btnReset" class="ghost">Reset settings</button>
+      <span class="muted">Mera Teleprompter v1.1 · Vigyapan Waale</span>
+    </div>
+  </aside>
+</main>
+
+<div id="ctoast"></div>
+<div id="dropzone"><div>Drop script file to open</div></div>
+
+<script src="markup.js"></script>
+<script src="keys.js"></script>
+<script src="control.js"></script>
+</body>
+</html>
