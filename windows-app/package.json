@@ -5,7 +5,7 @@
   "description": "Professional teleprompter for Windows by Vigyapan Waale",
   "main": "main.js",
   "author": "Vigyapan Waale",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis portable --x64"
